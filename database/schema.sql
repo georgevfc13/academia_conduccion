@@ -1,16 +1,9 @@
--- ============================================================================
--- Sistema Distribuido de Gestión Académica para Academias de Conducción
--- Universidad INCCA de Colombia - Ingeniería de Sistemas (2026)
--- Script de creación de la base de datos (Modelo Relacional - Sección 4.2)
--- ============================================================================
-
 CREATE DATABASE IF NOT EXISTS academia_conduccion
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
 USE academia_conduccion;
 
--- 1. Tabla de usuarios del sistema (autenticación y roles)
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -19,7 +12,6 @@ CREATE TABLE IF NOT EXISTS usuarios (
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- 2. Tabla de estudiantes (sujeta a fragmentación horizontal A-M / N-Z en clúster)
 CREATE TABLE IF NOT EXISTS estudiantes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     documento VARCHAR(30) NOT NULL UNIQUE,
@@ -31,7 +23,6 @@ CREATE TABLE IF NOT EXISTS estudiantes (
     INDEX idx_estudiantes_documento (documento)
 ) ENGINE=InnoDB;
 
--- 3. Tabla de docentes / instructores
 CREATE TABLE IF NOT EXISTS docentes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     documento VARCHAR(30) NOT NULL UNIQUE,
@@ -41,7 +32,6 @@ CREATE TABLE IF NOT EXISTS docentes (
     INDEX idx_docentes_nombre (nombre)
 ) ENGINE=InnoDB;
 
--- 4. Tabla de cursos de conducción
 CREATE TABLE IF NOT EXISTS cursos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(120) NOT NULL,
@@ -55,7 +45,6 @@ CREATE TABLE IF NOT EXISTS cursos (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 5. Tabla de matrículas (relación N:M entre estudiantes y cursos)
 CREATE TABLE IF NOT EXISTS matriculas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     estudiante_id INT NOT NULL,
@@ -73,7 +62,6 @@ CREATE TABLE IF NOT EXISTS matriculas (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 6. Tabla de asistencias (control de horas académicas y prácticas)
 CREATE TABLE IF NOT EXISTS asistencias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     matricula_id INT NOT NULL,

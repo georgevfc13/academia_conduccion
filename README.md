@@ -37,9 +37,8 @@ academia_conduccion/
 
 | Usuario | Contraseña | Rol |
 | --- | --- | --- |
-| `admin` | `admin123` | Administrador |
-| `docente_carlos` | `docente123` | Docente |
-| `docente_laura` | `docente123` | Docente |
+| `Luis Eleicer Roa Diaz` | `Luis Eleicer` | Administrador |
+| `Marco Antonio Casas Torres` | `Marco Antonio` | Docente |
 
 ## Opción 1: Ejecución distribuida con Docker Compose
 

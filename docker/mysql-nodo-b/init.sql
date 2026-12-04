@@ -70,9 +70,8 @@ CREATE TABLE IF NOT EXISTS asistencias (
 ) ENGINE=InnoDB AUTO_INCREMENT=1001;
 
 INSERT INTO usuarios (id, username, password_hash, rol) VALUES
-(1, 'admin', 'scrypt:32768:8:1$GQUisiQuGXAKoH44$ba3e04f6b2be79a62a9937493c66a30165acc62dd791e5a354b65578a4c900e4775541dfc9ceef99b2796c039f3f653909da9ef5974fc897f53625a3b0929881', 'admin'),
-(2, 'docente_carlos', 'scrypt:32768:8:1$7KZuTBqqwgIBIc5J$8ba2e781e8a517bb9810733ea4ec3a6d6ad1911b62ca2bdaf1c421515ae83635a930cbcd22b8e70df9bcfaa1be469f419865cd73c56d57b9ce4249bafa5f0f57', 'docente'),
-(3, 'docente_laura', 'scrypt:32768:8:1$7KZuTBqqwgIBIc5J$8ba2e781e8a517bb9810733ea4ec3a6d6ad1911b62ca2bdaf1c421515ae83635a930cbcd22b8e70df9bcfaa1be469f419865cd73c56d57b9ce4249bafa5f0f57', 'docente');
+(1, 'Luis Eleicer Roa Diaz', 'scrypt:32768:8:1$6WllzumklfTTECpH$a05177126711e9b8f4a03ccbb3bb8ec59de5f08975895f8e28db7893703f0477748520a78d138e0684bb432655b3f37822b4d3dbd37b28d5370806137ff50436', 'admin'),
+(2, 'Marco Antonio Casas Torres', 'scrypt:32768:8:1$fPJjkBwOvgYzPOqp$61e5f25dbccf6da1090c937ca0e42ba13cb9c9804c18b70d3e7dbca55bcabffac9df4d4f3e6f5f6e00f3a0ec9f69a7053eef4f46e6903fb0e68dea1ac4d054b2', 'docente');
 
 INSERT INTO docentes (id, documento, nombre, especialidad) VALUES
 (1, '79450120', 'Carlos Andrés Méndez', 'Normativa Vial y Teoría'),

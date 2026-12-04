@@ -1,6 +1,4 @@
--- ============================================================================
--- Consultas SQL de demostración y verificación (Secciones 4.2, 5.5 y 5.6)
--- ============================================================================
+-- Consultas de ejemplo
 
 USE academia_conduccion;
 
@@ -16,7 +14,7 @@ JOIN estudiantes e ON e.id = m.estudiante_id
 JOIN cursos c ON c.id = m.curso_id
 GROUP BY e.id, c.id;
 
--- 2. Verificación de estudiantes registrados desde la web (Sección 5.5 y 5.6)
+-- 2. Verificación de estudiantes registrados desde la web
 SELECT * FROM estudiantes;
 
 -- 3. Resumen de progreso porcentual de cada estudiante matriculado
