@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Cursos y Matrículas{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Gestión de Cursos y Matrículas</h1>
+        <p class="text-muted small mb-0">
+            Programas por categoría de licencia e inscripción de estudiantes.
+        </p>
+    </div>
+    <a href="{{ url_for('cursos_crear') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle-fill me-1"></i>Nuevo Curso
+    </a>
+</div>
+
+<!-- Tabla de Cursos -->
+<div class="card card-clean p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-journal-bookmark me-2 text-primary"></i>Catálogo de Cursos</h2>
+        <span class="small text-muted">
+            {% if failover %}<span class="badge bg-warning-subtle text-warning me-1">Failover activo</span>{% endif %}
+            Lectura desde: <strong>{{ nodo }}</strong>
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th>Nombre del curso</th>
+                    <th>Docente asignado</th>
+                    <th class="text-center">Horas requeridas</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for curso in cursos %}
+                <tr>
+                    <td><span class="badge bg-primary-subtle text-primary fs-6">{{ curso.categoria_licencia }}</span></td>
+                    <td class="fw-medium">{{ curso.nombre }}</td>
+                    <td>{{ curso.docente_nombre }}</td>
+                    <td class="text-center"><span class="badge bg-light text-dark border">{{ curso.horas_requeridas }} h</span></td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{{ url_for('cursos_editar', id=curso.id) }}" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ url_for('cursos_eliminar', id=curso.id) }}"
+                                  data-confirm="¿Eliminar el curso '{{ curso.nombre }}'?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No hay cursos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Nueva Matrícula y Listado -->
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-clean p-3 p-md-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-check me-2 text-success"></i>Matricular Estudiante</h2>
+            <form method="post" action="{{ url_for('cursos_matricular') }}" class="needs-validation" novalidate>
+                <div class="mb-3">
+                    <label for="estudiante_id" class="form-label small fw-medium">Estudiante</label>
+                    <select class="form-select" id="estudiante_id" name="estudiante_id" required>
+                        <option value="">Selecciona un estudiante...</option>
+                        {% for est in estudiantes %}
+                        <option value="{{ est.id }}">{{ est.nombre }} ({{ est.documento }})</option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Selecciona un estudiante.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="curso_id" class="form-label small fw-medium">Curso</label>
+                    <select class="form-select" id="curso_id" name="curso_id" required>
+                        <option value="">Selecciona un curso...</option>
+                        {% for curso in cursos %}
+                        <option value="{{ curso.id }}">{{ curso.categoria_licencia }} - {{ curso.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Selecciona un curso.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="fecha" class="form-label small fw-medium">Fecha de matrícula</label>
+                    <input type="date" class="form-control" id="fecha" name="fecha" value="{{ today_iso }}" required>
+                    <div class="invalid-feedback">Indica la fecha.</div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-check2-circle me-1"></i>Registrar matrícula
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card card-clean p-3 p-md-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-card-checklist me-2 text-primary"></i>Matrículas Activas</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Curso</th>
+                            <th>Fecha</th>
+                            <th>Nodo</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mat in matriculas %}
+                        <tr>
+                            <td>
+                                <div class="fw-medium">{{ mat.estudiante_nombre }}</div>
+                                <small class="text-muted">Doc: {{ mat.estudiante_documento }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary me-1">{{ mat.categoria_licencia }}</span>
+                                {{ mat.curso_nombre }}
+                            </td>
+                            <td>{{ mat.fecha }}</td>
+                            <td><small class="text-muted">{{ mat.nodo }}</small></td>
+                            <td class="text-end">
+                                <form method="post" action="{{ url_for('matriculas_eliminar', id=mat.id) }}"
+                                      data-confirm="¿Eliminar esta matrícula y sus asistencias asociadas?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar matrícula">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No hay matrículas registradas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Panel principal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Panel de Control Académico</h1>
+        <p class="text-muted small mb-0">
+            Resumen operativo de estudiantes, docentes, cursos y estado del clúster MySQL.
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        {% if summary.failover_active %}
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2">
+            <i class="bi bi-shield-exclamation me-1"></i>Tolerancia a fallos activa
+        </span>
+        {% endif %}
+        <span class="badge bg-light text-dark border px-3 py-2">
+            <i class="bi bi-hdd-network me-1 text-primary"></i>Lectura desde: {{ summary.read_node }}
+        </span>
+    </div>
+</div>
+
+<!-- Tarjetas de resumen -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a href="{{ url_for('estudiantes_list') }}" class="text-decoration-none text-reset">
+            <div class="card card-clean stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Estudiantes</div>
+                        <div class="fs-3 fw-bold">{{ summary.total_estudiantes }}</div>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{{ url_for('docentes_list') }}" class="text-decoration-none text-reset">
+            <div class="card card-clean stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Docentes</div>
+                        <div class="fs-3 fw-bold">{{ summary.total_docentes }}</div>
+                    </div>
+                    <div class="stat-icon bg-info-subtle text-info">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{{ url_for('cursos_list') }}" class="text-decoration-none text-reset">
+            <div class="card card-clean stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Cursos / Matrículas</div>
+                        <div class="fs-3 fw-bold">{{ summary.total_cursos }} <span class="fs-6 text-muted fw-normal">/ {{ summary.total_matriculas }}</span></div>
+                    </div>
+                    <div class="stat-icon bg-warning-subtle text-warning">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{{ url_for('asistencias_list') }}" class="text-decoration-none text-reset">
+            <div class="card card-clean stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Horas acumuladas</div>
+                        <div class="fs-3 fw-bold">{{ summary.total_horas }} <span class="fs-6 text-muted fw-normal">h</span></div>
+                    </div>
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-clock-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Estado del clúster distribuido -->
+<div class="card card-clean p-3 p-md-4 mb-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-diagram-3 me-2 text-primary"></i>Arquitectura Distribuida (Replicación y Fragmentación)</h2>
+            <p class="text-muted small mb-0">Monitoreo de nodos MySQL: Primario (A-M), Réplica de lectura y Nodo B (fragmento N-Z).</p>
+        </div>
+        <button id="btn-refresh-nodos" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i>Verificar nodos
+        </button>
+    </div>
+
+    <div id="nodos-grid" class="row g-3">
+        {% for nodo in nodos %}
+        <div class="col-md-4">
+            <div class="border rounded-3 p-3 h-100 bg-light-subtle">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="node-dot {% if not nodo.configured %}idle{% elif nodo.online %}online{% else %}offline{% endif %}"></span>
+                        <strong class="small">{{ nodo.label }}</strong>
+                    </div>
+                    {% if not nodo.configured %}
+                        <span class="badge bg-secondary-subtle text-secondary">No configurado</span>
+                    {% elif nodo.online %}
+                        <span class="badge bg-success-subtle text-success">Activo · {{ nodo.latency_ms }} ms</span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger">Fuera de línea</span>
+                    {% endif %}
+                </div>
+                <div class="text-muted small">
+                    <div>Host: <code>{{ nodo.host }}:{{ nodo.port }}</code></div>
+                    <div>Estudiantes en nodo: <strong>{{ nodo.estudiantes }}</strong></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Progreso académico reciente -->
+<div class="card card-clean p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-bar-chart-line me-2 text-success"></i>Avance de Horas por Estudiante</h2>
+        <a href="{{ url_for('asistencias_list') }}" class="btn btn-sm btn-outline-secondary">Ver todas</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Estudiante</th>
+                    <th>Curso</th>
+                    <th>Licencia</th>
+                    <th style="min-width: 180px;">Progreso</th>
+                    <th class="text-end">Horas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in summary.resumen_horas %}
+                <tr>
+                    <td>
+                        <div class="fw-medium">{{ item.estudiante }}</div>
+                        <small class="text-muted">Doc: {{ item.documento }}</small>
+                    </td>
+                    <td>{{ item.curso }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ item.categoria_licencia }}</span></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar {% if item.completado %}bg-success{% else %}bg-info{% endif %}"
+                                     style="width: {{ item.porcentaje }}%;"></div>
+                            </div>
+                            <small class="text-muted">{{ item.porcentaje }}%</small>
+                        </div>
+                    </td>
+                    <td class="text-end fw-semibold">
+                        {{ item.horas_cumplidas }} / {{ item.horas_requeridas }} h
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No hay matrículas registradas aún.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

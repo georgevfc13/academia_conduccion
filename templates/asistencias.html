@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Asistencias{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Control de Asistencias y Horas</h1>
+        <p class="text-muted small mb-0">
+            Registro de sesiones teóricas/prácticas y seguimiento de horas requeridas por estudiante.
+        </p>
+    </div>
+    {% if failover %}
+    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2">
+        <i class="bi bi-shield-exclamation me-1"></i>Consulta atendida mediante tolerancia a fallos
+    </span>
+    {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Formulario de registro de asistencia -->
+    <div class="col-lg-4">
+        <div class="card card-clean p-3 p-md-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-square me-2 text-primary"></i>Registrar Asistencia</h2>
+            <form method="post" action="{{ url_for('asistencias_registrar') }}" class="needs-validation" novalidate>
+                <div class="mb-3">
+                    <label for="matricula_id" class="form-label small fw-medium">Estudiante matriculado</label>
+                    <select class="form-select" id="matricula_id" name="matricula_id" required>
+                        <option value="">Selecciona matrícula...</option>
+                        {% for mat in matriculas %}
+                        <option value="{{ mat.id }}">
+                            {{ mat.estudiante_nombre }} · {{ mat.categoria_licencia }} ({{ mat.curso_nombre }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Selecciona una matrícula.</div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="fecha" class="form-label small fw-medium">Fecha</label>
+                        <input type="date" class="form-control" id="fecha" name="fecha" value="{{ today_iso }}" required>
+                        <div class="invalid-feedback">Ingresa la fecha.</div>
+                    </div>
+                    <div class="col-6">
+                        <label for="horas" class="form-label small fw-medium">Horas</label>
+                        <input type="number" step="0.5" min="0.5" max="12" class="form-control" id="horas" name="horas" value="2" required>
+                        <div class="invalid-feedback">Entre 0.5 y 12 horas.</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="observacion" class="form-label small fw-medium">Observación</label>
+                    <textarea class="form-control" id="observacion" name="observacion" rows="2"
+                              placeholder="Ej. Práctica de estacionamiento y señales"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-check-lg me-1"></i>Guardar asistencia
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Consulta agregada de horas acumuladas -->
+    <div class="col-lg-8">
+        <div class="card card-clean p-3 p-md-4 h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-graph-up-arrow me-2 text-success"></i>Horas Acumuladas por Estudiante</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Curso</th>
+                            <th style="min-width: 150px;">Cumplimiento</th>
+                            <th class="text-end">Horas</th>
+                            <th class="text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in resumen %}
+                        <tr>
+                            <td>
+                                <div class="fw-medium">{{ item.estudiante }}</div>
+                                <small class="text-muted">{{ item.nodo }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary me-1">{{ item.categoria_licencia }}</span>
+                                {{ item.curso }}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar {% if item.completado %}bg-success{% else %}bg-info{% endif %}"
+                                             style="width: {{ item.porcentaje }}%;"></div>
+                                    </div>
+                                    <small class="text-muted">{{ item.porcentaje }}%</small>
+                                </div>
+                            </td>
+                            <td class="text-end fw-semibold">
+                                {{ item.horas_cumplidas }} / {{ item.horas_requeridas }} h
+                            </td>
+                            <td class="text-center">
+                                {% if item.completado %}
+                                <span class="badge bg-success-subtle text-success">Completado</span>
+                                {% else %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">En curso</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No hay matrículas para mostrar.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Historial reciente de asistencias -->
+<div class="card card-clean p-3 p-md-4">
+    <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history me-2 text-secondary"></i>Historial Reciente de Sesiones</h2>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Estudiante</th>
+                    <th>Curso</th>
+                    <th class="text-center">Horas</th>
+                    <th>Observación</th>
+                    <th>Nodo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registros %}
+                <tr>
+                    <td>{{ reg.fecha }}</td>
+                    <td>
+                        <div class="fw-medium">{{ reg.estudiante }}</div>
+                        <small class="text-muted">Doc: {{ reg.documento }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary me-1">{{ reg.categoria_licencia }}</span>
+                        {{ reg.curso }}
+                    </td>
+                    <td class="text-center fw-semibold">{{ reg.horas }} h</td>
+                    <td class="text-muted small">{{ reg.observacion or 'Sin observaciones' }}</td>
+                    <td><small class="text-muted">{{ reg.nodo }}</small></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Aún no se han registrado asistencias.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{% if modo == 'editar' %}Editar Curso{% else %}Nuevo Curso{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 fw-bold mb-0">
+                {% if modo == 'editar' %}
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Editar Curso
+                {% else %}
+                    <i class="bi bi-plus-circle-fill me-2 text-primary"></i>Registrar Nuevo Curso
+                {% endif %}
+            </h1>
+            <a href="{{ url_for('cursos_list') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver
+            </a>
+        </div>
+
+        <div class="card card-clean p-4">
+            <form method="post"
+                  action="{% if modo == 'editar' %}{{ url_for('cursos_editar', id=curso.id) }}{% else %}{{ url_for('cursos_crear') }}{% endif %}"
+                  class="needs-validation" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label for="nombre" class="form-label fw-medium small">Nombre del curso</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre"
+                               value="{{ curso.get('nombre', '') }}"
+                               placeholder="Ej. Automóvil Particular Integral" required>
+                        <div class="invalid-feedback">Ingresa el nombre del curso.</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="categoria_licencia" class="form-label fw-medium small">Categoría licencia</label>
+                        <select class="form-select" id="categoria_licencia" name="categoria_licencia" required>
+                            {% set cat_actual = curso.get('categoria_licencia', '') %}
+                            <option value="">Elegir...</option>
+                            {% for cat in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C3'] %}
+                            <option value="{{ cat }}" {% if cat_actual == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">Selecciona la categoría.</div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="horas_requeridas" class="form-label fw-medium small">Horas requeridas</label>
+                        <input type="number" class="form-control" id="horas_requeridas" name="horas_requeridas"
+                               value="{{ curso.get('horas_requeridas', 50) }}" min="1" max="300" required>
+                        <div class="invalid-feedback">Ingresa un número válido de horas.</div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="docente_id" class="form-label fw-medium small">Docente responsable</label>
+                        <select class="form-select" id="docente_id" name="docente_id" required>
+                            <option value="">Selecciona un docente...</option>
+                            {% for doc in docentes %}
+                            <option value="{{ doc.id }}" {% if curso.get('docente_id')|string == doc.id|string %}selected{% endif %}>
+                                {{ doc.nombre }} ({{ doc.especialidad }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">Selecciona un docente responsable.</div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ url_for('cursos_list') }}" class="btn btn-light">Cancelar</a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {% if modo == 'editar' %}Guardar cambios{% else %}Registrar curso{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

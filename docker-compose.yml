@@ -1,0 +1,120 @@
+services:
+  mysql-primario:
+    image: mysql:8.0
+    container_name: mysql-primario
+    command: >
+      --server-id=1
+      --log-bin=mysql-bin
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --binlog-format=ROW
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: academia_conduccion
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./docker/mysql-primario/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - mysql_primario_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  mysql-replica:
+    image: mysql:8.0
+    container_name: mysql-replica
+    depends_on:
+      mysql-primario:
+        condition: service_healthy
+    command: >
+      --server-id=2
+      --log-bin=mysql-bin
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --read-only=1
+      --relay-log=relay-bin
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_replica_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  replica-setup:
+    image: mysql:8.0
+    container_name: replica-setup
+    depends_on:
+      mysql-primario:
+        condition: service_healthy
+      mysql-replica:
+        condition: service_healthy
+    restart: "no"
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mysql -h mysql-replica -uroot -proot_password -e "
+          STOP REPLICA;
+          CHANGE REPLICATION SOURCE TO
+            SOURCE_HOST='mysql-primario',
+            SOURCE_USER='replicador',
+            SOURCE_PASSWORD='replica_password',
+            SOURCE_AUTO_POSITION=1,
+            GET_SOURCE_PUBLIC_KEY=1;
+          START REPLICA;
+        "
+
+  mysql-nodo-B:
+    image: mysql:8.0
+    container_name: mysql-nodo-B
+    command: --server-id=3
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: academia_conduccion
+    ports:
+      - "3309:3306"
+    volumes:
+      - ./docker/mysql-nodo-b/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - mysql_nodo_b_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build: .
+    container_name: app
+    depends_on:
+      mysql-primario:
+        condition: service_healthy
+      mysql-replica:
+        condition: service_healthy
+      mysql-nodo-B:
+        condition: service_healthy
+    environment:
+      DISTRIBUTED_MODE: "true"
+      DB_NAME: academia_conduccion
+      DB_USER: root
+      DB_PASSWORD: root_password
+      DB_PRIMARY_HOST: mysql-primario
+      DB_PRIMARY_PORT: "3306"
+      DB_REPLICA_HOST: mysql-replica
+      DB_REPLICA_PORT: "3306"
+      DB_NODE_B_HOST: mysql-nodo-B
+      DB_NODE_B_PORT: "3306"
+      SECRET_KEY: academia-incca-2026-docker-secret
+    ports:
+      - "5000:5000"
+
+volumes:
+  mysql_primario_data:
+  mysql_replica_data:
+  mysql_nodo_b_data:

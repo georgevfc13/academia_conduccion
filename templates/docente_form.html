@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{% if modo == 'editar' %}Editar Docente{% else %}Nuevo Docente{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 fw-bold mb-0">
+                {% if modo == 'editar' %}
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Editar Docente
+                {% else %}
+                    <i class="bi bi-person-plus-fill me-2 text-primary"></i>Registrar Nuevo Docente
+                {% endif %}
+            </h1>
+            <a href="{{ url_for('docentes_list') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver
+            </a>
+        </div>
+
+        <div class="card card-clean p-4">
+            <form method="post"
+                  action="{% if modo == 'editar' %}{{ url_for('docentes_editar', id=docente.id) }}{% else %}{{ url_for('docentes_crear') }}{% endif %}"
+                  class="needs-validation" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label for="documento" class="form-label fw-medium small">Documento de identidad</label>
+                        <input type="text" class="form-control" id="documento" name="documento"
+                               value="{{ docente.get('documento', '') }}"
+                               pattern="[0-9A-Za-z\-]{5,25}" required>
+                        <div class="invalid-feedback">Ingresa un documento válido.</div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="nombre" class="form-label fw-medium small">Nombre completo</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre"
+                               value="{{ docente.get('nombre', '') }}"
+                               minlength="3" required>
+                        <div class="invalid-feedback">Ingresa el nombre del docente.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="especialidad" class="form-label fw-medium small">Especialidad</label>
+                        <input type="text" class="form-control" id="especialidad" name="especialidad"
+                               value="{{ docente.get('especialidad', '') }}"
+                               placeholder="Ej. Práctica Vehículo Liviano (B1 / C1)" required>
+                        <div class="invalid-feedback">Ingresa la especialidad del docente.</div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ url_for('docentes_list') }}" class="btn btn-light">Cancelar</a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {% if modo == 'editar' %}Guardar cambios{% else %}Registrar docente{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
